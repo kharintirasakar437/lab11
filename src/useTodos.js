@@ -16,6 +16,20 @@ export function useTodos() {
   //   - cancel a stale request: make an AbortController, pass { signal } to fetch,
   //     return () => controller.abort() from the effect, and ignore the AbortError
   //     in your catch (if (err.name !== "AbortError") …)
+useEffect(() => {
+  const controller = new AbortController();
+  fetch("/todos.json", { signal: controller.signal })
+    .then((res) => {
+      console.log(res.status, res.ok);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    })
+    .then((data) => { setTodos(data); setStatus("ok"); })
+    .catch((err) => { if (err.name !== "AbortError") setStatus("error"); });
+  return () => controller.abort();
+}, []);
+
+
 
   function addTodo(text) {
     const id = Math.max(0, ...todos.map((t) => t.id)) + 1;
